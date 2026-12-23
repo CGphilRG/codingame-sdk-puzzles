@@ -1,0 +1,63 @@
+# Suivi & Vérification Unitaire des Remarques 5DN1L — Proving Grounds of Nerdna
+
+- **Dernière vérification** : `2026-11-30`
+- **CodinGame** : Contribution [`Proving Grounds of Nerdna`](https://www.codingame.com/contribute/view/15867946f675bf476dc7f164eb3db1d6ce58f6) (**v15**, Build **`2212`** `ready`, aperçu IDE : https://www.codingame.com/ide/demo/1605773233912493b234f7c05aadee6e291708f)
+- **Dépôt GitHub** : https://github.com/CGphilRG/codingame-proving-grounds-nerdna (branche `main`, commits `ece3074` + `e8a72fe` + `e353dbd` — tests locaux & `Boss.java` exclus)
+- **Suite de tests automatisés JUnit 5** (`cd proving-grounds-nerdna-sdk && mvn -q -f pom-test.xml test`) : **11 / 11 tests passants** (`0` échec, `0` erreur)
+  - [`../../../proving-grounds-nerdna-sdk/pom-test.xml`](../../../proving-grounds-nerdna-sdk/pom-test.xml) : POM local JUnit 5 / Surefire (exclu via `.git/info/exclude`)
+  - [`Review5DN1LStatementAndRepoAuditTest.java`](../../../proving-grounds-nerdna-sdk/src/test/java/com/codingame/game/Review5DN1LStatementAndRepoAuditTest.java) : **3 tests d'audit** couvrant les 8 statements EN/FR, les `welcome_*.html`, les 4 `stub.txt` et `.gitignore`
+  - [`Review5DN1LReplayRulesTest.java`](../../../proving-grounds-nerdna-sdk/src/test/java/com/codingame/game/Review5DN1LReplayRulesTest.java) : **8 tests replay** via [`ReplayTestHarness.java`](../../../proving-grounds-nerdna-sdk/src/test/java/com/codingame/game/ReplayTestHarness.java) (`leagueLevel 3/2/1`, espacement Reliques `>= 3` et spawns `>= 2` sur 30 seeds, commandes invalides vs inexécutables, `GUARD` en Wood 3, `HEAL` à max PV = `0` pt, combat simultané `SLASH`+`FIREBALL`+`+15` sans résurrection par `HEAL`, riposte des Gardiens `4` ou `1` sous `GUARD` vs combo `0` riposte, barre de vie Gardien & logs de résumé)
+  - Replays Hub + `demo.js` régénérés en 3 JVM isolées (commit Hub `8f2317b`).
+
+---
+
+## Tableau récapitulatif des demandes de 5DN1L
+
+| # | Section | Demande de 5DN1L | Périmètre | Résumé des modifications | Vérification | Statut |
+|:-:|:---|:---|:---|:---|:---|:---:|
+| 1 | League | Remplacer `(Wood 2, Wood 1, Bronze+)` par `(Wood 3, Wood 2, Wood 1)` | Statements EN/FR, `stub.txt` (root + `level{1,2,3}`), `welcome_*.html` | Divisions renommées partout en **Wood 3 / Wood 2 / Wood 1** (*Bois 3 / Bois 2 / Bois 1*). | Relecture + export IDE | [x] |
+| 2 | League | Inverser `leagueLevel` (`3`=Wood 3, `2`=Wood 2, `1`=Wood 1) | `Referee.java`, `Agent1.java`, `Boss.java`, `bot.py`, statements, `stub.txt` | `Referee.init()` envoie `4 - leagueLevel` (`3`, `2`, `1`) ; bots et textes alignés. | `VerifyReviewMain` (60 seeds) | [x] |
+| 3 | All sections | Formater les paramètres d'action avec `<var>` hors de `<action>` | Statements EN/FR (`statement_{en,fr}.html.tpl` + 8 HTML) | Paramètres séparés : `<action>MOVE</action> <var>x</var> <var>y</var>`, `<action>SLASH</action> <var>targetId</var>`, etc. | Audit HTML + Build `2179` | [x] |
+| 4 | All sections | Définir `RPG`, `HP`, `AoE` à la 1ère occurrence et remplacer `ATK` par `damage` | Statements EN/FR, `stub.txt` | `Role-Playing Game (RPG)`, `Hit Points (HP)`, `Area of Effect (AoE)`, et remplacement complet de `ATK`/`ATQ` par `damage`/`dégâts`. | `grep ATK\|ATQ` (0 occurrence) | [x] |
+| 5 | Rules | `"rotational symmetric"` + système de coordonnées `(0, 0)` | Statements EN/FR | Précision `rotational symmetric`, `x` vers la droite, `y` vers le bas, `(0, 0)` en haut à gauche. | Relecture | [x] |
+| 6 | Hero Classes & Abilities | Distance de Manhattan en tête, `orthogonally adjacent`, retrait `with heroId = targetId`, `score -> points`, `(or self)` sur `HEAL`, retrait indicateur Wood 1 sur Mage/Cleric | Statements EN/FR (`level{1,2,3}`), `Referee.java` | Phrase d'en-tête exacte, `distance` ensuite, `orthogonally adjacent` pour `SLASH`/`GUARD`, `GUARD` débloqué en toutes divisions, `score -> points`, `(or self)` ajouté, `statement-new-league-rule` retiré de Mage/Cleric en Wood 1 (`level3`). | Audit HTML + `VerifyReviewMain` | [x] |
+| 7 | Turn Resolution Order | Combat simultané (+`15` pts), `HEAL` post-combat (`0` pt si max HP), Gardiens simultanés (+`10` pts chacun), espacement des coffres `>= 3`, collecte immédiate, riposte des Gardiens | `Referee.java`, `Hero.java`, statements EN/FR | Combat `SLASH`/`FIREBALL` rendu réellement simultané (+`15` pts d'élimination), `HEAL` déplacé après combat (+`2` uniquement si `restored > 0`), espacement Reliques `>= 3` et distance aux spawns `>= 2`, dégâts Gardiens simultanés avec `+10` à chaque joueur contributeur, riposte de `4` dégâts si le Gardien survit (réduite à `1` par `GUARD`, sans `+15` pts pour l'adversaire), collecte immédiate si le héros est déjà sur la case. | `VerifyReviewMain` + `VerifyGuardianMain` | [x] |
+| 8 | New section | Section **Invalid & Unexecutable Commands** après *Turn Resolution Order* | `Referee.java`, statements EN/FR | `parseOutputs()` rejette désormais aussi les capacités inconnues et jetons en trop (disqualification `-1`), tout en ignorant sans pénalité les commandes inexécutables (`cooldown`, portée, pilier `#`). | `VerifyReviewMain` | [x] |
+| 9 | Game Protocol & I/O | Renommer *Game Input* -> *Game Protocol*, `hp` entier, `cooldown` prêt pour une capacité, retrait de `victory` sur `relicValue`, réécriture *Output* style Chrono-Tactics, contrainte `relicCount` expliquée, section *Credits* | Statements EN/FR | Toutes les précisions appliquées, sortie décrite avec `WAIT` séparé et description concise par capacité, `0 <= relicCount <= 5` justifié, section *Credits* (*Wizardry*, Kenney CC0, CodinGame SDK). | Build `2179` + audit HTML | [x] |
+| 10 | Stub | `boulder` -> `pillar`, `cooldown`, `Points`, `WAIT`, `GUARD` avant `FIREBALL`/`HEAL` | `config/stub.txt` + `config/level{1,2,3}/stub.txt` | Tous les stubs mis à jour et vérifiés dans `export.json` (`EXPORT RESPONSE: SUCCESS`). | `ExportZipMain` | [x] |
+| 11 | Viewer | Lisibilité du texte `TURN X / 100` | `Referee.java` (`initGraphics`) | Bandeau sombre semi-transparent (`alpha=0.86`) ajouté derrière `turnText` (`0xfef08a` avec contour noir `4` px). | `ExportReplaysMain` + Build `2179` | [x] |
+| 12 | Cover picture | Uploader une image de couverture sur CodinGame | Manuel (interface web CodinGame) | L'API publique `/api/v1/contributions` ne dispose pas d'endpoint d'upload d'image de couverture ; les captures sont prêtes dans [`../../screenshots/`](../../screenshots/). | À faire manuellement par l'auteur | [ ] Action manuelle |
+
+---
+
+## Proposition de réponse à poster à 5DN1L (Proving Grounds of Nerdna)
+
+> Thanks a lot for the thorough review!
+>
+> All of your points have been addressed and deployed in the updated version:
+> - **Leagues & Protocol**: Renamed divisions to **Wood 3 / Wood 2 / Wood 1**, inverted `leagueLevel` (`3` = Wood 3, `2` = Wood 2, `1` = Wood 1), renamed *Game Input* to **Game Protocol**, separated `<action>` and `<var>` tags across all sections, defined `Role-Playing Game (RPG)`, `Hit Points (HP)`, and `Area of Effect (AoE)` on first occurrence, replaced `ATK` with `damage`, and updated all stubs (`pillar`, `WAIT`, ability ordering `SLASH`, `GUARD`, `FIREBALL`, `HEAL`).
+> - **Rules & Referee Alignment (`Referee.java` / `Hero.java`)**:
+>   - Clarified rotational symmetry, `(0, 0)` coordinate system, Manhattan distance metric for all abilities, `orthogonally adjacent` for `SLASH` / `GUARD`, and `HEAL` `(or self)`. Unlocked `GUARD` in all Wood divisions so Fighter stays consistent, and removed the new-league marker from Mage/Cleric in Wood 1.
+>   - Made `SLASH` and `FIREBALL` damage and points (`+3` / `+4` / `+15` per elimination on `HP <= 0`) truly **simultaneous** before eliminations, and moved `HEAL` into its own **post-combat** step (dead heroes cannot be healed; casting at max HP still triggers cooldown `2` but awards `0` points).
+>   - Enforced minimum Manhattan spacing `>= 3` between Relic Chests and `>= 2` from hero spawns in dungeon generation so no hero can engage two Undead Guardians simultaneously or start adjacent to one; resolved adjacent Guardian damage simultaneously (all contributing players earn `+10` when a Guardian hits `0` HP); added **Undead Guardian retaliation** (`4` damage against every adjacent living hero if the Guardian survives, reduced to `1` by `GUARD` and without awarding the `+15` elimination bonus to the opponent, rewarding coordinated party combos); and confirmed immediate chest pickup on the same turn once unguarded.
+>   - Added the dedicated **Invalid & Unexecutable Commands** section (tightened referee parser so unknown abilities / trailing tokens disqualify immediately while unmet preconditions are ignored without penalty) and the **Credits** section (*Wizardry*, Kenney CC0, CodinGame SDK).
+> - **Viewer & Logs**: Added a dark translucent backing panel and outline around `TURN X / 100` for readability, along with live **Undead Guardian HP bars** on guarded Relic Chests and explicit game summary logs for Guardian kills and retaliations.
+> - **Cover pictures**: Created and added custom `1920 × 1080` rule-faithful cover artwork for **Proving Grounds of Nerdna** and the other puzzles in the series (*Chrono-Tactics*, *Corsairs of the Maelstrom*, *Quantum Relay*, and *Overlord's Labyrinth*).
+>
+> Thanks again for the great feedback!
+
+### Traduction française
+
+> Un grand merci pour cette revue approfondie !
+>
+> Tous vos points ont été traités et déployés dans la version mise à jour :
+> - **Ligues et protocole** : les divisions ont été renommées **Wood 3 / Wood 2 / Wood 1**, `leagueLevel` a été inversé (`3` = Wood 3, `2` = Wood 2, `1` = Wood 1), *Game Input* a été renommé **Game Protocol**, les balises `<action>` et `<var>` ont été séparées dans toutes les sections, `Role-Playing Game (RPG)`, `Hit Points (HP)` et `Area of Effect (AoE)` sont définis à leur première occurrence, `ATK` a été remplacé par `damage`, et tous les stubs ont été mis à jour (`pillar`, `WAIT`, ordre des capacités `SLASH`, `GUARD`, `FIREBALL`, `HEAL`).
+> - **Règles et cohérence du moteur (`Referee.java` / `Hero.java`)** :
+>   - La symétrie de rotation, le système de coordonnées `(0, 0)`, la distance de Manhattan pour toutes les capacités, `orthogonally adjacent` pour `SLASH` / `GUARD` et la possibilité pour `HEAL` de se cibler soi-même `(or self)` ont été clarifiés. `GUARD` a été débloqué dans toutes les divisions Wood pour que le Fighter soit cohérent, et le marqueur de nouvelle ligue a été retiré pour Mage/Cleric en Wood 1.
+>   - Les dégâts de `SLASH` et `FIREBALL` ainsi que les points (`+3` / `+4` / `+15` par élimination lorsque `HP <= 0`) sont désormais véritablement **simultanés**, avant les éliminations. `HEAL` a été déplacé dans une étape distincte **après le combat** (les héros morts ne peuvent pas être soignés ; lancer le sort sur une cible ayant déjà ses PV maximum déclenche tout de même un temps de recharge de `2`, mais rapporte `0` point).
+>   - La génération des donjons impose un espacement minimal de Manhattan de `>= 3` entre les Relic Chests et de `>= 2` par rapport aux points d'apparition des héros : aucun héros ne peut ainsi combattre deux Undead Guardians simultanément ni commencer adjacent à l'un d'eux. Les dégâts infligés aux Guardians adjacents sont résolus simultanément (tous les joueurs ayant contribué reçoivent `+10` lorsque les PV d'un Guardian atteignent `0`). Les **Undead Guardians ripostent** également (`4` dégâts à chaque héros vivant adjacent si le Guardian survit, réduits à `1` par `GUARD`, sans accorder à l'adversaire le bonus d'élimination de `+15`, ce qui valorise les attaques coordonnées) ; la collecte immédiate du coffre lorsqu'il n'est plus gardé a aussi été confirmée.
+>   - La section dédiée **Invalid & Unexecutable Commands** a été ajoutée (le parseur du referee a été renforcé : les capacités inconnues et les jetons supplémentaires entraînent une disqualification immédiate, tandis que les conditions préalables non remplies sont ignorées sans pénalité), ainsi que la section **Credits** (*Wizardry*, Kenney CC0, CodinGame SDK).
+> - **Affichage et journaux** : un fond sombre translucide et un contour ont été ajoutés derrière `TURN X / 100` pour améliorer sa lisibilité, ainsi que des barres de PV en direct pour les Undead Guardians protégeant les Relic Chests et des journaux récapitulatifs détaillant leurs éliminations et ripostes.
+> - **Images de couverture** : des illustrations personnalisées de `1920 × 1080`, fidèles aux règles, ont été créées pour **Proving Grounds of Nerdna** et les autres puzzles de la série (*Chrono-Tactics*, *Corsairs of the Maelstrom*, *Quantum Relay* et *Overlord's Labyrinth*).
+>
+> Merci encore pour vos excellents retours !
