@@ -1,41 +1,43 @@
-Merci pour la mise à jour et les explications. Les points restant concernent les graphismes et l'IA par défaut.
+Merci pour la mise à jour et les explications. Les problèmes restants concernent les graphismes et l'IA par défaut.
 
-Visualiseur
-* La partie de démonstration initiale utilise encore les anciennes couleurs pour les Pentagrammes neutres. Veuillez mettre à jour la démonstration.
+## Affichage
 
-* Les Pentagrammes contrôlés par l'équipe bleue sont désormais distincts des Pentagrammes neutres, ce qui est positif. Cependant, les Pentagrammes neutres sont assez similaires par leur couleur au fond de la grille. Peut-être qu'un fond plus sombre aiderait ? Autre solution : rendre les icônes des Pentagrammes plus opaques pour éviter que la couleur du fond ne transparaisse autant.
+* La partie de démonstration au lancement utilise encore les anciennes couleurs pour les pentagrammes neutres. Merci de mettre la démo à jour.
 
-Tests en jeu
+* Les pentagrammes contrôlés par les bleus et les pentagrammes neutres sont désormais bien distincts, ce qui est une bonne chose. Cependant, la couleur des pentagrammes neutres est assez proche de celle de la grille. Un arrière-plan plus sombre pourrait-il aider ? Ou bien des icônes de pentagramme plus opaques permettraient-elles d'éviter que la couleur de fond ne transparaisse autant ?
+
+## Tests en jeu
+
 * J'ai lancé une partie dans chaque ligue :
 
-Wood 3 : https://www.codingame.com/replay/950268621
-Wood 2 : https://www.codingame.com/replay/950269017
+Wood 3 : https://www.codingame.com/replay/950268621  
+Wood 2 : https://www.codingame.com/replay/950269017  
 Wood 1 : https://www.codingame.com/replay/950269514
 
-Comme lors de ma précédente revue, la partie peut facilement rester bloquée lorsque les deux IA par défaut cherchent à capturer le Pentagramme central. Ce problème apparaît encore dans les parties exemples des ligues Wood 3 et Wood 2.
+Comme indiqué lors de mon dernier retour, la partie peut facilement se retrouver bloquée lorsque les deux IA par défaut cherchent à capturer le pentagramme central. Le problème apparaît toujours dans les parties d'exemple Wood 3 et Wood 2.
 
-Dans la partie de Wood 1, la situation semble légèrement meilleure : certains serviteurs semblent viser initialement un autre Pentagramme neutre. Cependant, ils semblent abandonner leur destination pour se rediriger vers le Sanctum central.
+Dans la partie d'exemple Wood 1, la situation semble légèrement meilleure : certains sbires se sont d'abord dirigés vers un autre pentagramme neutre. Ils ont toutefois semblé abandonner cet objectif pour se rediriger vers le Sanctum central.
 
-Que pensez-vous d'apporter les modifications suivantes à l'IA par défaut ?
+Que penseriez-vous des changements suivants pour l'IA par défaut ?
 
-1. Affecter une cible à chaque serviteur et le laisser poursuivre cette cible jusqu'à ce que les circonstances changent. Les cibles possibles peuvent être :
-   - Capturer un Pentagramme neutre.
-   - Capturer un Pentagramme ennemi.
-   - Protéger un Pentagramme allié.
+1. Attribuer une cible à chaque sbire et le laisser la poursuivre jusqu'à ce que la situation change. Parmi les cibles possibles :
+   - Capturer un pentagramme neutre.
+   - Capturer un pentagramme ennemi.
+   - Protéger un pentagramme allié.
    - Attaquer le Sanctum ennemi.
 
-   Cela empêcherait les serviteurs de changer fréquemment de direction et contribuerait à mieux répartir leurs mouvements sur le plateau.
+   Cela devrait empêcher les sbires de changer constamment de direction et aider à répartir leurs déplacements sur le plateau.
 
-2. Si un serviteur ne parvient pas à progresser régulièrement vers sa cible parce que d'autres serviteurs bloquent son chemin, lui permettre occasionnellement de reconsidérer sa cible.
+2. Si un sbire ne parvient pas à progresser vers sa cible parce que d'autres sbires lui bloquent le passage, lui permettre de temps en temps de reconsidérer son objectif.
 
-3. Donner aux serviteurs une probabilité plus élevée de viser un Pentagramme non central en début de partie (par exemple 50 %), puis réduire progressivement cette probabilité à 20 % à mesure que la partie avance.
+3. Augmenter les chances qu'un sbire vise un pentagramme qui n'est pas au centre en début de partie (par exemple, 50 %), puis réduire progressivement cette probabilité jusqu'à 20 % au fil de la partie.
 
-J'espère que ces modifications permettront d'atteindre trois objectifs :
+J'espère que ces changements permettront d'atteindre trois objectifs :
 
-- Éviter la stagnation stratégique : les deux joueurs concentrés sur le Pentagramme central laissent les autres Pentagrammes non capturés, ce qui limite les revenus en Gemmes, les emplacements d'invocation et les routes alternatives.
+- Éviter l'immobilisme stratégique : si les deux joueurs se concentrent sur le pentagramme central, les autres pentagrammes restent inoccupés, ce qui limite les gains de gemmes, les lieux d'invocation et les itinéraires alternatifs.
 
-- Éviter la stagnation des mouvements : les deux joueurs convergeant à répétition vers les mêmes cases créent des blocages qui deviennent de plus en plus difficiles à résoudre à mesure que le plateau se remplit.
+- Éviter l'immobilisme des déplacements : si les deux joueurs convergent sans cesse vers les mêmes cases, des blocages se créent et deviennent de plus en plus difficiles à résoudre à mesure que le plateau se remplit.
 
-- Introduire davantage d'aléatoire et d'imprévisibilité dans le comportement de l'IA par défaut.
+- Apporter davantage de variété et d'imprévisibilité au comportement de l'IA par défaut.
 
 Merci encore.
